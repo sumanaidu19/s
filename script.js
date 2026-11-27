@@ -20,58 +20,59 @@ window.addEventListener("scroll", () => {
         navbar.classList.remove("scrolled");
     }
 });
+
 // ===== 2. 26 TDP Projects Data & Filtering =====
 const projectsData = [
     // 10 PNT & Resilient Navigation
-    { title: "RF Front-End for Multi-GNSS", category: "pnt", label: "PNT & Navigation" },
-    { title: "Trapped-Ion Optical Atomic Clock", category: "pnt", label: "PNT & Navigation" },
-    { title: "Blind-School Navigation", category: "pnt", label: "PNT & Navigation" },
-    { title: "5G-GNSS Drone Positioning", category: "pnt", label: "PNT & Navigation" },
-    { title: "Quantum-Based Underwater PNT", category: "pnt", label: "PNT & Navigation" },
-    { title: "Inch-Level Digital Bharat Positioning", category: "pnt", label: "PNT & Navigation" },
-    { title: "Multi-UAV Indoor RF Mapping", category: "pnt", label: "PNT & Navigation" },
-    { title: "NavIC Reflectometry for Agriculture", category: "pnt", label: "PNT & Navigation" },
-    { title: "NavIC Air-Quality Surveillance", category: "pnt", label: "PNT & Navigation" },
-    { title: "NavIC Open-Hardware Drone", category: "pnt", label: "PNT & Navigation" },
+    { title: "RF Front-End for Multi-GNSS", category: "pnt" },
+    { title: "Trapped-Ion Optical Atomic Clock", category: "pnt" },
+    { title: "Blind-School Navigation", category: "pnt" },
+    { title: "5G-GNSS Drone Positioning", category: "pnt" },
+    { title: "Quantum-Based Underwater PNT", category: "pnt" },
+    { title: "Inch-Level Digital Bharat Positioning", category: "pnt" },
+    { title: "Multi-UAV Indoor RF Mapping", category: "pnt" },
+    { title: "NavIC Reflectometry for Agriculture", category: "pnt" },
+    { title: "NavIC Air-Quality Surveillance", category: "pnt" },
+    { title: "NavIC Open-Hardware Drone", category: "pnt" },
 
     // 8 Advanced Sensing & Geo-Intelligence
-    { title: "Hyperspectral Remote-Sensing Camera", category: "sensing", label: "Sensing & Geo-Intel" },
-    { title: "Small-Object Aerial Detection & Tracking", category: "sensing", label: "Sensing & Geo-Intel" },
-    { title: "Indigenous FBG Interrogator", category: "sensing", label: "Sensing & Geo-Intel" },
-    { title: "Microwave Spintronics Radar", category: "sensing", label: "Sensing & Geo-Intel" },
-    { title: "LLM GeoMapper", category: "sensing", label: "Sensing & Geo-Intel" },
-    { title: "Agricultural Water SDSS", category: "sensing", label: "Sensing & Geo-Intel" },
-    { title: "Targeted Spraying for Precision Agriculture", category: "sensing", label: "Sensing & Geo-Intel" },
-    { title: "UAV-LiDAR Topographic Mapping", category: "sensing", label: "Sensing & Geo-Intel" },
+    { title: "Hyperspectral Remote-Sensing Camera", category: "sensing" },
+    { title: "Small-Object Aerial Detection & Tracking", category: "sensing" },
+    { title: "Indigenous FBG Interrogator", category: "sensing" },
+    { title: "Microwave Spintronics Radar", category: "sensing" },
+    { title: "LLM GeoMapper", category: "sensing" },
+    { title: "Agricultural Water SDSS", category: "sensing" },
+    { title: "Targeted Spraying for Precision Agriculture", category: "sensing" },
+    { title: "UAV-LiDAR Topographic Mapping", category: "sensing" },
 
     // 5 Autonomous & GPS-Denied Systems
-    { title: "AI-Augmented Underwater Vehicle", category: "autonomous", label: "Autonomous Systems" },
-    { title: "Autonomous Underwater Navigation & Mapping", category: "autonomous", label: "Autonomous Systems" },
-    { title: "Federated Underwater LiDAR Classification", category: "autonomous", label: "Autonomous Systems" },
-    { title: "ROS-Based AUV Mapping", category: "autonomous", label: "Autonomous Systems" },
-    { title: "Coral-Reef Monitoring ROV", category: "autonomous", label: "Autonomous Systems" },
+    { title: "AI-Augmented Underwater Vehicle", category: "autonomous" },
+    { title: "Autonomous Underwater Navigation & Mapping", category: "autonomous" },
+    { title: "Federated Underwater LiDAR Classification", category: "autonomous" },
+    { title: "ROS-Based AUV Mapping", category: "autonomous" },
+    { title: "Coral-Reef Monitoring ROV", category: "autonomous" },
 
     // 3 Societal & Connected Applications
-    { title: "Livestock & Goods Tracking", category: "societal", label: "Societal Apps" },
-    { title: "Real-Time Public Transport Monitoring", category: "societal", label: "Societal Apps" },
-    { title: "AR Platform for Tirumala Darshan", category: "societal", label: "Societal Apps" }
+    { title: "Livestock & Goods Tracking", category: "societal" },
+    { title: "Real-Time Public Transport Monitoring", category: "societal" },
+    { title: "AR Platform for Tirumala Darshan", category: "societal" }
 ];
 
 const projectsGrid = document.getElementById("projectsGrid");
 const filterButtons = document.querySelectorAll(".filter-btn");
 
-let activeCategory = "all";
+let activeCategory = "pnt";
 
 function renderProjects() {
     const filtered = projectsData.filter(
-        (project) => activeCategory === "all" || project.category === activeCategory
+        (project) => project.category === activeCategory
     );
 
     projectsGrid.innerHTML = filtered
         .map(
-            (project) => `
+            (project, index) => `
         <div class="project-card">
-          <span class="project-badge">${project.label}</span>
+          <span class="project-badge">Project ${String(index + 1).padStart(2, "0")}</span>
           <h4>${project.title}</h4>
         </div>
       `
@@ -186,4 +187,112 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") lightbox.classList.remove("show");
     if (e.key === "ArrowLeft") lightboxPrev.click();
     if (e.key === "ArrowRight") lightboxNext.click();
+});
+// ===== 7. Stats Number Count-Up Animation =====
+const statsBanner = document.querySelector(".stats-banner");
+const statNumbers = document.querySelectorAll(".stat-number");
+let statsAnimated = false;
+
+function animateNumbers() {
+    statNumbers.forEach((el) => {
+        const text = el.textContent.trim();
+        const match = text.match(/^([^\d]*)(\d+)(.*)$/);
+        if (!match) return;
+
+        const prefix = match[1];
+        const target = parseInt(match[2], 10);
+        const suffix = match[3];
+        const duration = 3200; // 3.2 seconds (slow & smooth)
+        const startTime = performance.now();
+
+        function update(currentTime) {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            // Smooth ease-out effect
+            const eased = 1 - Math.pow(1 - progress, 2);
+            const currentVal = Math.floor(eased * target);
+
+            el.textContent = `${prefix}${currentVal}${suffix}`;
+
+            if (progress < 1) {
+                requestAnimationFrame(update);
+            } else {
+                el.textContent = text;
+            }
+        }
+
+        requestAnimationFrame(update);
+    });
+}
+
+if (statsBanner) {
+    const observer = new IntersectionObserver(
+        (entries) => {
+            if (entries[0].isIntersecting && !statsAnimated) {
+                statsAnimated = true;
+                animateNumbers();
+                observer.disconnect();
+            }
+        },
+        { threshold: 0.4 }
+    );
+
+    observer.observe(statsBanner);
+}
+// ===== 8. Active Navbar Highlight on Scroll =====
+const sections = document.querySelectorAll("section[id]");
+const navItems = document.querySelectorAll(".nav-links a");
+
+window.addEventListener("scroll", () => {
+    let currentSection = "";
+
+    sections.forEach((section) => {
+        const sectionTop = section.offsetTop - 120;
+        if (window.scrollY >= sectionTop) {
+            currentSection = section.getAttribute("id");
+        }
+    });
+
+    navItems.forEach((link) => {
+        link.classList.remove("active-link");
+        if (link.getAttribute("href") === `#${currentSection}`) {
+            link.classList.add("active-link");
+        }
+    });
+});
+
+// ===== 9. Scroll Reveal Animations =====
+const revealElements = document.querySelectorAll(
+    ".section-header, .card, .impact-box, .gallery-card, .contact-card, .pathway-step, .partner-pill"
+);
+
+revealElements.forEach((el) => el.classList.add("reveal"));
+
+const revealObserver = new IntersectionObserver(
+    (entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    },
+    { threshold: 0.12 }
+);
+
+revealElements.forEach((el) => revealObserver.observe(el));
+
+// ===== 10. Back to Top Button =====
+const backToTopBtn = document.getElementById("backToTop");
+
+window.addEventListener("scroll", () => {
+    if (window.scrollY > 400) {
+        backToTopBtn.classList.add("show");
+    } else {
+        backToTopBtn.classList.remove("show");
+    }
+});
+
+backToTopBtn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
 });
